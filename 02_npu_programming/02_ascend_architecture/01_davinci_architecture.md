@@ -48,9 +48,9 @@ NPU7  HCCS  HCCS  HCCS  HCCS  HCCS  HCCS  HCCS   X
 ┌─────────────────────────────────────┐
 │              AI Core                │
 │  ┌──────────┐ ┌────────┐ ┌───────┐  │
-│  │  Cube    │ │ Vector │ │ Scalar│  │
-│  │  Unit    │ │  Unit  │ │  Unit │  │
-│  │(矩阵运算) │ │(向量运算)│ │(标量) │  │
+│  │  Cube    │ │ Vector │ │  AI   │  │
+│  │  Core    │ │  Core  │ │  CPU  │  │
+│  │(矩阵运算) │ │(向量运算)│ (标量) │  │
 │  └──────────┘ └────────┘ └───────┘  │
 │  ┌──────────┐ ┌──────────────────┐  │
 │  │ L1 Buffer│ │   L0 Buffer      │  │
@@ -61,13 +61,13 @@ NPU7  HCCS  HCCS  HCCS  HCCS  HCCS  HCCS  HCCS   X
 └─────────────────────────────────────┘
 ```
 
-| 计算单元        | 职责                                   | CUDA 类比          |
-| --------------- | -------------------------------------- | ------------------ |
-| **Cube Unit**   | 矩阵乘加 (MAC) 运算，处理卷积/矩阵乘   | Tensor Core        |
-| **Vector Unit** | 向量运算：激活函数、归一化、元素级操作 | CUDA Core (向量化) |
-| **Scalar Unit** | 标量计算、控制流、地址计算             | CUDA Core (标量)   |
+| 计算单元            | 职责                                 | CUDA 类比          |
+| ------------------ | ------------------------------------ | -------------------|
+| **AI Cube Core**   | 矩阵乘加 (MAC) 运算，处理卷积/矩阵乘   | Tensor Core        |
+| **AI Vector Core** | 向量运算：激活函数、归一化、元素级操作  | CUDA Core (向量化)  |
+| **AI CPU Core**    | 标量计算、控制流、地址计算             | CUDA Core (标量)    |
 
-**关键设计理念**：与 NVIDIA 的 SIMT (Single Instruction Multiple Threads) 不同，达芬奇架构将计算按类型分离到不同硬件单元，每个单元针对特定计算模式优化。Cube Unit 专注矩阵运算（AI 训练/推理的核心负载），Vector/Scalar Unit 处理其余操作。这种异构设计使得矩阵密集负载下的面积/能效比更高。
+**关键设计理念**：与 NVIDIA 的 SIMT (Single Instruction Multiple Threads) 不同，达芬奇架构将计算按类型分离到不同硬件单元，每个单元针对特定计算模式优化。Cube Core 专注矩阵运算（AI 训练/推理的核心负载），Vector Core/AI CPU 处理其余操作。这种异构设计使得矩阵密集负载下的面积/能效比更高。
 
 ### 1.3 内存层次
 
